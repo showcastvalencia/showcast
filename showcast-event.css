@@ -61,3 +61,7 @@ body > header:has(+ .sc-public-news:not([hidden])) { border-bottom-color: transp
 }
 .public-countdown-grid span { font-size: clamp(.74rem, 2.5vw, 1rem); font-weight: 700; }
 .public-countdown[hidden] { display: none; }
+
+.event-countdown-only > .section-inner > :not(#eventCountdown),
+#evento[hidden], #inscripcion[hidden], #inscripcion-cta[hidden],
+a[href="#evento"][hidden], a[href="#inscripcion"][hidden]{display:none!important}
