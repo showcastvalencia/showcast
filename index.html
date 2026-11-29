@@ -1198,21 +1198,20 @@
   .team-profile-overlay{position:fixed;inset:0;z-index:2000;display:none;overflow:auto;background:#090909;color:#fff;}
   .team-profile-overlay.open{display:block;}
   .team-profile{position:relative;min-height:100%;max-width:none;margin:0;padding:0;}
-  .team-profile-slide{position:relative;min-height:100svh;max-width:1680px;margin:0 auto;padding:clamp(70px,8vh,110px) clamp(24px,7.8vw,150px) 150px;display:grid;grid-template-columns:minmax(230px,455px) minmax(0,1fr);align-items:center;gap:clamp(28px,2.3vw,46px);opacity:1;transition:opacity .12s ease;}
+  .team-profile-slide{position:relative;min-height:100svh;max-width:1680px;margin:0 auto;padding:clamp(70px,8vh,110px) clamp(24px,7.8vw,150px) 150px;display:grid;grid-template-columns:minmax(230px,455px) minmax(0,1fr);align-items:start;gap:clamp(28px,2.3vw,46px);opacity:1;transition:opacity .12s ease;}
   .team-profile-slide.is-updating{opacity:.35;}
   .team-profile-kicker{position:absolute;top:clamp(28px,5vh,56px);left:clamp(24px,7.8vw,150px);font-family:'Anton',sans-serif;font-size:clamp(1.1rem,2.5vw,2rem);text-transform:uppercase;}
   .team-profile-kicker .accent{color:var(--naranja);}
   .team-profile-poster{width:100%;aspect-ratio:455/569;object-fit:cover;border:0;display:block;}
-  .team-profile-copy{align-self:stretch;display:flex;flex-direction:column;padding-top:20px;min-width:0;}
+  .team-profile-copy{grid-column:2;align-self:start;display:flex;flex-direction:column;min-width:0;}
   .team-profile-copy h2{font-family:'Anton',sans-serif;font-size:clamp(2.5rem,5vw,5.8rem);line-height:1.05;text-transform:uppercase;margin:0 0 20px;overflow-wrap:anywhere;}
   .team-profile-copy h2{color:#fff;text-transform:none;}
   .team-profile-copy h2 span{color:var(--naranja);}
   .team-profile-poster[hidden],#teamProfileNext[hidden]{display:none!important;}
-  .team-profile-copy{grid-column:2;}
   button.team-card{font:inherit;cursor:pointer;color:inherit;}
   a.team-profile-social{color:inherit;text-decoration:underline;text-underline-offset:.18em;}
-  .team-profile-bio{font-family:'Permanent Marker',cursive;font-size:clamp(1.25rem,2.5vw,2.5rem);line-height:1.35;margin:0;max-width:850px;}
-  .team-profile-socials{display:grid;gap:12px;margin-top:auto;padding-top:36px;font-family:'Permanent Marker',cursive;font-size:clamp(1.05rem,1.6vw,1.5rem);}
+  .team-profile-bio{overflow-wrap:anywhere;white-space:pre-wrap;font-family:'Permanent Marker',cursive;font-size:clamp(1.25rem,2.5vw,2.5rem);line-height:1.35;margin:0;max-width:850px;}
+  .team-profile-socials{display:grid;gap:12px;padding-top:36px;font-family:'Permanent Marker',cursive;font-size:clamp(1.05rem,1.6vw,1.5rem);}
   .team-profile-social{display:flex;align-items:center;gap:14px;}
   .team-profile-social-icon{width:46px;height:46px;border-radius:12px;background:#211c22;display:grid;place-items:center;}
   .team-profile-social-icon svg{display:block;width:26px;height:26px;}
@@ -1230,8 +1229,7 @@
     .team-profile-slide{min-height:100svh;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:14px;padding:84px 16px 120px;}
     .team-profile-kicker{top:24px;left:22px;font-size:1.1rem;}
     .team-profile-poster{width:100%;margin:0;}
-    .team-profile-copy{padding:0;}
-    .team-profile-copy h2{font-size:clamp(1.4rem,6vw,3rem);margin-bottom:10px;}
+      .team-profile-copy h2{font-size:clamp(1.4rem,6vw,3rem);margin-bottom:10px;}
     .team-profile-bio{font-size:clamp(1.1rem,5vw,1.55rem);}
     .team-profile-socials{padding-top:22px;gap:8px;font-size:.85rem;overflow-wrap:anywhere;}
     .team-profile-social-icon{width:36px;height:36px;}
