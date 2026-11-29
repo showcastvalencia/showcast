@@ -1205,7 +1205,12 @@
   .team-profile-poster{width:100%;aspect-ratio:455/569;object-fit:cover;border:0;display:block;}
   .team-profile-copy{align-self:stretch;display:flex;flex-direction:column;padding-top:20px;min-width:0;}
   .team-profile-copy h2{font-family:'Anton',sans-serif;font-size:clamp(2.5rem,5vw,5.8rem);line-height:1.05;text-transform:uppercase;margin:0 0 20px;overflow-wrap:anywhere;}
+  .team-profile-copy h2{color:#fff;text-transform:none;}
   .team-profile-copy h2 span{color:var(--naranja);}
+  .team-profile-poster[hidden],#teamProfileNext[hidden]{display:none!important;}
+  .team-profile-copy{grid-column:2;}
+  button.team-card{font:inherit;cursor:pointer;color:inherit;}
+  a.team-profile-social{color:inherit;text-decoration:underline;text-underline-offset:.18em;}
   .team-profile-bio{font-family:'Permanent Marker',cursive;font-size:clamp(1.25rem,2.5vw,2.5rem);line-height:1.35;margin:0;max-width:850px;}
   .team-profile-socials{display:grid;gap:12px;margin-top:auto;padding-top:36px;font-family:'Permanent Marker',cursive;font-size:clamp(1.05rem,1.6vw,1.5rem);}
   .team-profile-social{display:flex;align-items:center;gap:14px;}
@@ -1222,13 +1227,13 @@
   .team-profile-next:hover{color:var(--naranja-dark);}
   .team-profile-next:focus-visible,.team-profile-close:focus-visible{outline:4px solid #fff;outline-offset:4px;}
   @media(max-width:700px){
-    .team-profile-slide{min-height:100svh;grid-template-columns:1fr;align-items:start;gap:22px;padding:84px 22px 120px;}
+    .team-profile-slide{min-height:100svh;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start;gap:14px;padding:84px 16px 120px;}
     .team-profile-kicker{top:24px;left:22px;font-size:1.1rem;}
-    .team-profile-poster{width:min(68vw,300px);margin:0 auto;}
+    .team-profile-poster{width:100%;margin:0;}
     .team-profile-copy{padding:0;}
-    .team-profile-copy h2{font-size:clamp(2.4rem,11vw,4rem);margin-bottom:10px;}
+    .team-profile-copy h2{font-size:clamp(1.4rem,6vw,3rem);margin-bottom:10px;}
     .team-profile-bio{font-size:clamp(1.1rem,5vw,1.55rem);}
-    .team-profile-socials{padding-top:22px;gap:8px;font-size:1rem;}
+    .team-profile-socials{padding-top:22px;gap:8px;font-size:.85rem;overflow-wrap:anywhere;}
     .team-profile-social-icon{width:36px;height:36px;}
     .team-profile-social-icon svg{width:21px;height:21px;}
     .team-profile-close{right:14px;top:12px;width:40px;height:40px;}
@@ -2001,6 +2006,7 @@
 </script>
 <script src="showcast-event.js" defer></script>
 <script src="showcast-home-background.js" defer></script>
+<script src="showcast-team.js" defer></script>
 <script src="showcast-news.js" defer></script>
 <script src="assets/js/clasificaciones-logic.js"></script>
 <script>
@@ -2773,7 +2779,7 @@
     if (e.target.id === 'descargaModalOverlay') e.currentTarget.classList.remove('open');
   });
 
-  const teamPresentations = [
+  let teamPresentations = [
     {
       key:'alexxdiiaaz', name:'AleXxDiiaaz', lead:'AleXx', accent:'Diiaaz',
       poster:'AleXxDiiaaz.jpg',
@@ -2828,15 +2834,20 @@
   }
 
   async function showTeamProfile(index){
+    if (!teamPresentations.length) return;
     const requestedIndex = (index + teamPresentations.length) % teamPresentations.length;
     const person = teamPresentations[requestedIndex];
     const requestId = ++teamProfileRequest;
-    await preloadTeamPoster(person.poster);
+    if (person.poster) await preloadTeamPoster(person.poster);
     if(requestId !== teamProfileRequest) return;
     activeTeamProfile = requestedIndex;
     teamProfileSlide.classList.add('is-updating');
-    document.getElementById('teamProfilePoster').src = person.poster;
-    document.getElementById('teamProfilePoster').alt = `Presentación de ${person.name}`;
+    const poster = document.getElementById('teamProfilePoster');
+    poster.hidden = !person.poster;
+    if (person.poster) poster.src = person.poster;
+    else poster.removeAttribute('src');
+    poster.alt = person.poster ? `Presentación de ${person.name}` : '';
+    document.getElementById('teamProfileNext').hidden = teamPresentations.length < 2;
     const name = document.getElementById('teamProfileName');
     name.replaceChildren(document.createTextNode(person.lead), Object.assign(document.createElement('span'), {textContent:person.accent}));
     document.getElementById('teamProfileBio').textContent = person.bio;
@@ -2844,9 +2855,32 @@
       TikTok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M19.59 6.69a4.79 4.79 0 0 1-4.6-5.08h-3.37v14.2a2.81 2.81 0 1 1-2.81-2.81c.34 0 .67.06.98.18V9.74a6.16 6.16 0 1 0 5.2 6.07V8.66a8.12 8.12 0 0 0 4.6 1.43V6.69Z"/></svg>',
       Instagram:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.1" stroke="currentColor" stroke-width="2.2"/><circle cx="17.7" cy="6.5" r="1.25" fill="currentColor"/></svg>'
     };
-    document.getElementById('teamProfileSocials').innerHTML = person.socials.map(([network,handle]) =>
-      `<div class="team-profile-social"><span class="team-profile-social-icon team-profile-social-icon--${network.toLowerCase()}" aria-hidden="true">${socialIcons[network]}</span><span class="sr-only">${network}: </span><span>${handle}</span></div>`
-    ).join('');
+    const profileSocials = document.getElementById('teamProfileSocials');
+    const socialURLs = {
+      TikTok: handle => 'https://www.tiktok.com/@' + handle,
+      Instagram: handle => 'https://www.instagram.com/' + handle + '/',
+      YouTube: handle => 'https://www.youtube.com/@' + handle
+    };
+    profileSocials.replaceChildren(...person.socials.map(([network, handle]) => {
+      const linkable = Object.hasOwn(socialURLs, network) && /^@[\p{L}\p{N}_.-]{1,50}$/u.test(handle);
+      const row = document.createElement(linkable ? 'a' : 'div');
+      row.className = 'team-profile-social';
+      if (linkable) {
+        row.href = socialURLs[network](encodeURIComponent(handle.slice(1)));
+        row.target = '_blank';
+        row.rel = 'noopener noreferrer';
+      }
+      const icon = document.createElement('span');
+      icon.className = 'team-profile-social-icon team-profile-social-icon--' + network.toLowerCase();
+      icon.setAttribute('aria-hidden', 'true');
+      if (Object.hasOwn(socialIcons, network)) icon.innerHTML = socialIcons[network];
+      else icon.textContent = '▶';
+      const label = document.createElement('span');
+      label.className = 'sr-only';
+      label.textContent = network + ': ';
+      row.append(icon, label, handle);
+      return row;
+    }));
     teamProfileOverlay.classList.add('open');
     teamProfileOverlay.setAttribute('aria-hidden','false');
     document.body.style.overflow = 'hidden';
@@ -2857,6 +2891,7 @@
   }
 
   function closeTeamProfile(){
+    teamProfileRequest++;
     teamProfileOverlay.classList.remove('open');
     teamProfileOverlay.setAttribute('aria-hidden','true');
     document.body.style.overflow = previousBodyOverflow;
@@ -2887,11 +2922,51 @@
     if(e.key === 'ArrowRight'){ e.preventDefault(); showTeamProfile(activeTeamProfile + 1); }
     if(e.key === 'ArrowLeft'){ e.preventDefault(); showTeamProfile(activeTeamProfile - 1); }
     if(e.key === 'Tab'){
-      const buttons = [document.getElementById('teamProfileClose'),document.getElementById('teamProfileNext')];
+      const buttons = [...teamProfileOverlay.querySelectorAll('a[href],button:not([hidden])')];
       const first = buttons[0], last = buttons[1];
       if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
       else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
     }
+  });
+
+  document.addEventListener('showcast:team', ({ detail: members }) => {
+    if (teamProfileOverlay.classList.contains('open')) closeTeamProfile();
+    teamPosterLoads.clear();
+    const grid = document.getElementById('teamGrid');
+    const labels = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
+    teamPresentations = members.map(member => ({
+      key: member.id, name: member.first + member.last, lead: member.first, accent: member.last,
+      poster: member.photo, bio: member.bio,
+      socials: Object.entries(member.socials).filter(([id]) => Object.hasOwn(labels, id)).map(([id, handle]) => [labels[id], handle])
+    }));
+    grid.replaceChildren(...members.map(member => {
+      const { id, first, last, role, photo } = member;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'team-card';
+      card.dataset.teamProfile = id;
+      card.setAttribute('aria-haspopup', 'dialog');
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar-placeholder';
+      if (photo) {
+        const image = document.createElement('img');
+        image.src = photo;
+        image.alt = '';
+        image.loading = 'lazy';
+        avatar.append(image);
+      } else avatar.textContent = [...first][0] || '';
+      const name = document.createElement('h4');
+      name.dataset.i18nSkip = '';
+      name.textContent = first + last;
+      const title = document.createElement('div');
+      title.className = 'role';
+      title.dataset.i18nSkip = '';
+      title.textContent = role;
+      card.append(avatar, name, title);
+      return card;
+    }));
+    const note = grid.parentElement.querySelector('.gallery-note');
+    if (note) note.style.display = members.length ? 'none' : '';
   });
 
   // ---------- RENDERIZADO DINÁMICO DESDE content.js ----------
