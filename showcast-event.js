@@ -19,6 +19,7 @@
   const countdownEndpoint = local ? '/api/countdown' : 'https://34.10.158.213.sslip.io/api/countdown';
   let start = originalStart;
   let managed;
+  let eventRemoved = false;
   let loadingCountdown = false;
   let timer;
   let inView = false;
@@ -50,14 +51,22 @@
 
   function render() {
     numberFormat = new Intl.NumberFormat(locale(), {minimumIntegerDigits: 2, useGrouping: false});
-    const notice = localized(event.avisoPublico).trim();
-    const venue = localized(event.lugar).trim();
+    const notice = eventRemoved ? '' : localized(event.avisoPublico).trim();
+    const venue = eventRemoved ? '' : localized(event.lugar).trim();
     if (!ticker.hasAttribute('data-news-managed')) {
       ticker.hidden = !notice && !venue;
       newsLink.textContent = notice || t('news.venue', 'Próximo torneo · {venue}', {venue});
     }
-    const visible = !managed || managed.enabled;
+    const visible = managed?.enabled || (!managed && !eventRemoved);
     panel.hidden = !visible;
+    const section = document.getElementById('evento');
+    section.classList.toggle('event-countdown-only', eventRemoved && visible);
+    section.hidden = eventRemoved && !visible;
+    for (const id of ['inscripcion', 'inscripcion-cta']) document.getElementById(id).hidden = eventRemoved;
+    for (const link of document.querySelectorAll('a[href="#inscripcion"], a[href="#evento"]')) {
+      if (!ticker.contains(link)) link.hidden = eventRemoved && (link.hash === '#inscripcion' || !visible);
+    }
+    if (eventRemoved && (location.hash === '#inscripcion' || (location.hash === '#evento' && !visible))) location.hash = '#top';
     heading.textContent = managed?.title || t('countdown.title', 'Cuenta atrás del torneo');
     if (subtitle) {
       subtitle.textContent = managed?.subtitle || '';
@@ -90,10 +99,12 @@
       const next = await response.json();
       if (typeof next?.configured !== 'boolean' || typeof next.enabled !== 'boolean') return;
       if (next.configured && next.enabled && (typeof next.target !== 'string' || !Number.isFinite(Date.parse(next.target)))) return;
+      const removed = next.removedEvent?.date === event.fecha && next.removedEvent?.title === String(event.titulo || '').slice(0,100) && Boolean(next.removedEvent);
       const settings = next.configured ? {
         enabled:next.enabled,target:next.target,title:next.title,subtitle:next.subtitle,ended:next.ended
       } : undefined;
-      if (JSON.stringify(settings)===JSON.stringify(managed)) return;
+      if (removed === eventRemoved && JSON.stringify(settings)===JSON.stringify(managed)) return;
+      eventRemoved = removed;
       managed = settings;
       start = managed?.enabled ? Date.parse(managed.target) : originalStart;
       render();

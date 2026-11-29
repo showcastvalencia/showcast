@@ -214,6 +214,11 @@
     padding:60px 20px;
     overflow:hidden;
   }
+  .hero{isolation:isolate;}
+  .hero-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2;pointer-events:none;opacity:0;}
+  .hero.has-hero-background .hero-background{opacity:1;}
+  .hero.has-hero-background::before{z-index:-1;background:#0008;}
+  .hero.has-hero-background .spray-splat{display:none;}
   .hero::before{
     content:"";
     position:absolute;
@@ -1963,6 +1968,7 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
     function updateVideo() {
+      if (!video.isConnected) return;
       if (visible && !document.hidden && !reduced.matches) {
         video.play().catch(() => {});
       } else {
@@ -1994,6 +2000,7 @@
   });
 </script>
 <script src="showcast-event.js" defer></script>
+<script src="showcast-home-background.js" defer></script>
 <script src="showcast-news.js" defer></script>
 <script src="assets/js/clasificaciones-logic.js"></script>
 <script>
