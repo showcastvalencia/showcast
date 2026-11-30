@@ -1,0 +1,109 @@
+#torneos.group-header { padding: 0; }
+#torneos > .section-inner { padding: clamp(42px, 7vw, 60px) 24px; }
+.fame {
+  background: #0a0a0a;
+  color: var(--blanco);
+  padding: clamp(42px, 7vw, 86px) clamp(14px, 5vw, 38px);
+  scroll-margin-top: 80px;
+}
+.fame-inner { max-width: 880px; margin: auto; }
+.fame h3 { color: var(--blanco); }
+.fame-demo, .fame-state { color: var(--crema); margin: 12px 0 0; font-weight: 600; }
+.fame-state:not([hidden]) { padding: 18px; border: 1px solid #544332; border-radius: 8px; }
+.fame-toolbar { margin-top: 24px; padding: 12px; border: 1px solid #4b3929; border-radius: 12px; background: #151311; }
+.fame-tournament { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.fame-tournament-heading { text-align: center; min-width: 0; overflow-wrap: anywhere; }
+.fame-tournament h4 { font-size: clamp(1.1rem, 4vw, 1.7rem); line-height: 1.15; }
+.fame-tournament p { color: var(--crema); margin-top: 4px; font-weight: 600; }
+.fame-arrow, .fame-control, .fame-filters select {
+  min-height: 44px; border: 1px solid var(--naranja); border-radius: 6px;
+  background: #141311; color: var(--blanco); font: inherit; font-weight: 700;
+}
+.fame-arrow { width: 44px; display: grid; place-items: center; font-size: 1.75rem; line-height: 1; }
+.fame-arrow:disabled, .fame-control:disabled { opacity: .42; cursor: default; }
+.fame :is(button, select):focus-visible, .fame-viewer button:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; }
+.fame-arrow:not(:disabled):is(:hover, :focus-visible), .fame-control:not(:disabled):hover { background: #342414; }
+.fame-arrow:not(:disabled):active, .fame-control:not(:disabled):active { transform: scale(.96); }
+.fame-filters { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.fame-filters label { min-width: 0; }
+.fame-filters label:last-child { grid-column: 1 / -1; }
+.fame-filters select { display: block; width: 100%; padding: 4px 6px; margin-top: 4px; }
+.fame [hidden], .fame-viewer [hidden] { display: none; }
+
+.fame-podium {
+  list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; gap: clamp(14px, 4vw, 28px); padding: 0; margin: 34px auto 0;
+}
+.fame-card {
+  --metal: #ccdbed; --glow: 165, 192, 225;
+  min-width: 0; padding: clamp(8px, 2vw, 16px); text-align: center;
+  border: 1px solid var(--metal); border-radius: 12px;
+  background: linear-gradient(150deg, rgba(var(--glow), .16), #131313 58%);
+  box-shadow: 0 0 16px rgba(var(--glow), .28), inset 0 0 12px rgba(var(--glow), .10);
+}
+.fame-card[data-rank="1"] {
+  --metal: #ffdd86; --glow: 255, 193, 55;
+  grid-column: 1 / -1; justify-self: center; width: min(94%, 550px);
+  border-width: 2px; box-shadow: 0 0 28px rgba(var(--glow), .36), inset 0 0 23px rgba(var(--glow), .14);
+}
+.fame-card[data-rank="3"] { --metal: #d99578; --glow: 192, 113, 85; }
+.fame-rank {
+  color: var(--metal); margin: 0 0 8px; font: 400 clamp(.8rem, 2.7vw, 1.12rem)/1.2 Anton, sans-serif;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.fame-rank span { display: inline-block; margin-right: .22em; }
+.fame-photo {
+  position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 0; padding: 0;
+  display: grid; place-items: center; border-radius: 6px;
+  color: var(--crema); background: #1b1713; font: inherit; font-weight: 600;
+}
+button.fame-photo { cursor: zoom-in; }
+.fame-card[data-rank="1"] .fame-photo { aspect-ratio: 16 / 9; }
+.fame-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fame-photo span { padding: 6px; line-height: 1.15; }
+.fame-team { font-size: clamp(.92rem, 3.5vw, 1.4rem); color: var(--blanco); margin: 8px 0 2px; overflow-wrap: anywhere; }
+.fame-card[data-rank="1"] .fame-team { font-size: clamp(1.25rem, 5.5vw, 2rem); }
+.fame-award { color: var(--metal); font-weight: 700; font-size: clamp(.68rem, 2vw, .92rem); letter-spacing: .06em; overflow-wrap: anywhere; }
+
+.fame-viewer {
+  position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  color: var(--blanco); background: transparent;
+}
+.fame-viewer::backdrop { background: rgba(0, 0, 0, .91); }
+.fame-viewer-shell {
+  width: min(100%, 1180px); height: 100%; margin: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px;
+}
+.fame-viewer-header, .fame-viewer-actions, .fame-viewer-navigation { display: flex; align-items: center; gap: 8px; }
+.fame-viewer-header, .fame-viewer-actions { justify-content: space-between; }
+.fame-viewer-header { overflow-wrap: anywhere; }
+.fame-viewer-header h2 { font-size: clamp(1.25rem, 5vw, 2rem); }
+.fame-viewer-header p { color: var(--crema); line-height: 1.15; }
+.fame-viewer-header button { flex: 0 0 44px; align-self: flex-start; }
+.fame-viewer-stage { display: grid; place-items: center; min-width: 0; touch-action: pan-y pinch-zoom; overflow: auto; }
+.fame-viewer-stage img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.fame-viewer-stage.is-zoomed { touch-action: auto; place-items: start; }
+.fame-viewer-stage.is-zoomed img { width: 200%; height: 200%; max-width: none; }
+.fame-viewer-actions { flex-wrap: wrap; }
+.fame-viewer-navigation span { min-width: 44px; text-align: center; }
+.fame-control { padding: 5px 11px; }
+.fame-download, .fame-download:not(:disabled):hover { background: var(--naranja); color: var(--negro); }
+.fame-download span { min-width: 0; }
+@media (min-width: 680px) {
+  .fame-toolbar { padding: 16px; }
+  .fame-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fame-filters label:last-child { grid-column: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fame-card { animation: fame-reveal .32s ease-out both; }
+  .fame-card[data-rank="2"] { animation-delay: .06s; }
+  .fame-card[data-rank="3"] { animation-delay: .12s; }
+  .fame-photo img { transition: transform .2s ease; }
+  button.fame-photo:is(:hover, :focus-visible) img { transform: scale(1.04); }
+  .fame-viewer[open] { animation: fame-reveal .18s ease-out; }
+  .fame-viewer.is-closing { animation: fame-reveal .15s ease-in reverse both; }
+  @keyframes fame-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}

@@ -42,7 +42,7 @@
   ::selection{background:var(--naranja);color:var(--negro);}
 
   /* ---------- NAVBAR ---------- */
-  header{
+  body > header{
     position:sticky;
     top:0;
     z-index:100;
@@ -1417,6 +1417,7 @@
 <link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="showcast-public.css">
 <link rel="stylesheet" href="showcast-event.css">
+<link rel="stylesheet" href="showcast-hall-of-fame.css">
 </head>
 <body>
 
@@ -1435,6 +1436,7 @@
             <li><a href="#evento">Próximo evento</a></li>
             <li><a href="#inscripcion">Inscripción</a></li>
             <li><a href="#clasificaciones">Clasificaciones</a></li>
+            <li><a href="#muro-de-la-fama">Muro de la Fama</a></li>
           </ul>
         </li>
         <li class="nav-dropdown">
@@ -1490,6 +1492,31 @@
     <span class="section-kicker">🏆 Todo sobre competir</span>
     <h2 class="section-title">TORNEOS</h2>
   </div>
+  <section id="muro-de-la-fama" class="fame" aria-labelledby="fame-title">
+    <div class="fame-inner">
+      <h3 class="section-title" id="fame-title">Muro de la Fama</h3>
+      <p class="fame-demo" hidden>Vista de demostración. Resultados ficticios y fotos ilustrativas.</p>
+      <p class="fame-state" role="status">Cargando podios…</p>
+      <div class="fame-content" hidden>
+        <div class="fame-toolbar">
+          <div class="fame-tournament">
+            <button class="fame-arrow" type="button" data-fame-step="-1" aria-label="Torneo anterior"><span aria-hidden="true">‹</span></button>
+            <div class="fame-tournament-heading" aria-live="polite">
+              <h4 data-fame-title data-i18n-skip></h4>
+              <p><span data-fame-city data-i18n-skip></span><span aria-hidden="true"> · </span><time data-fame-date data-i18n-skip></time></p>
+            </div>
+            <button class="fame-arrow" type="button" data-fame-step="1" aria-label="Torneo siguiente"><span aria-hidden="true">›</span></button>
+          </div>
+          <div class="fame-filters">
+            <label hidden>Localidad<select data-fame-city-filter></select></label>
+            <label hidden>Año<select data-fame-year-filter></select></label>
+            <label>Torneo<select data-fame-tournament></select></label>
+          </div>
+        </div>
+        <ol class="fame-podium" aria-label="Podio" hidden></ol>
+      </div>
+    </div>
+  </section>
 </section>
 
 <section class="event diagonal-top diagonal-bottom" id="evento">
@@ -1986,6 +2013,34 @@
     reduced.addEventListener('change', updateVideo);
   })();
 </script>
+<dialog class="fame-viewer" aria-labelledby="fame-photo-team">
+  <div class="fame-viewer-shell">
+    <header class="fame-viewer-header">
+      <div>
+        <p data-fame-photo-tournament data-i18n-skip></p>
+        <h2 id="fame-photo-team" data-i18n-skip></h2>
+        <p data-fame-photo-rank data-i18n-skip></p>
+      </div>
+      <button class="fame-arrow" type="button" data-fame-close aria-label="Cerrar visor" autofocus><span aria-hidden="true">×</span></button>
+    </header>
+    <div class="fame-viewer-stage">
+      <img alt="" hidden>
+      <p data-fame-photo-status data-i18n-skip role="status"></p>
+    </div>
+    <div class="fame-viewer-actions">
+      <div class="fame-viewer-navigation">
+        <button class="fame-arrow" type="button" data-fame-photo-step="-1" aria-label="Foto anterior"><span aria-hidden="true">‹</span></button>
+        <span data-fame-photo-count data-i18n-skip aria-live="polite"></span>
+        <button class="fame-arrow" type="button" data-fame-photo-step="1" aria-label="Foto siguiente"><span aria-hidden="true">›</span></button>
+      </div>
+      <div class="fame-viewer-navigation">
+        <button class="fame-control" type="button" data-fame-zoom aria-pressed="false">Ampliar foto</button>
+        <button class="fame-control fame-download" type="button" data-fame-download><span aria-hidden="true">↓</span> Descargar fotografía</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <script src="content.js"></script>
 <script src="showcast-public-data.js"></script>
 <script src="showcast-gallery-previews.js" defer></script>
@@ -2006,6 +2061,7 @@
 <script src="showcast-home-background.js" defer></script>
 <script src="showcast-team.js" defer></script>
 <script src="showcast-news.js" defer></script>
+<script type="module" src="showcast-hall-of-fame.js"></script>
 <script src="assets/js/clasificaciones-logic.js"></script>
 <script>
   // Navegación principal: mismo contenido en escritorio y en el menú táctil.
@@ -2103,7 +2159,7 @@
       const hashId = decodeURIComponent(window.location.hash.slice(1));
       const isHome = !hashId || hashId === 'top';
       const hashTarget = hashId ? document.getElementById(hashId) : null;
-      const activePage = (hashTarget && hashTarget.closest('section, footer')) || document.getElementById('top');
+      const activePage = pages.find(page => hashTarget && page.contains(hashTarget)) || document.getElementById('top');
       pages.forEach(page => {
         const isActive = page === activePage;
         const isVisible = isHome || isActive;
@@ -2111,7 +2167,8 @@
         page.classList.toggle('page-view-active', !isHome && isActive);
         page.setAttribute('aria-hidden', String(!isVisible));
       });
-      if (scrollToTop) window.scrollTo({top:0,behavior:'auto'});
+      if (hashId === 'muro-de-la-fama') hashTarget.scrollIntoView({behavior:'instant'});
+      else if (scrollToTop) window.scrollTo({top:0,behavior:'auto'});
     }
     window.addEventListener('hashchange', () => showCurrentPage(true));
     showCurrentPage(false);
