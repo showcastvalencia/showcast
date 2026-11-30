@@ -15,7 +15,7 @@
 .fame-tournament-heading { text-align: center; min-width: 0; overflow-wrap: anywhere; }
 .fame-tournament h4 { font-size: clamp(1.1rem, 4vw, 1.7rem); line-height: 1.15; }
 .fame-tournament p { color: var(--crema); margin-top: 4px; font-weight: 600; }
-.fame-arrow, .fame-control, .fame-filters select {
+.fame-arrow, .fame-control {
   min-height: 44px; border: 1px solid var(--naranja); border-radius: 6px;
   background: #141311; color: var(--blanco); font: inherit; font-weight: 700;
 }
@@ -24,10 +24,6 @@
 .fame :is(button, select):focus-visible, .fame-viewer button:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; }
 .fame-arrow:not(:disabled):is(:hover, :focus-visible), .fame-control:not(:disabled):hover { background: #342414; }
 .fame-arrow:not(:disabled):active, .fame-control:not(:disabled):active { transform: scale(.96); }
-.fame-filters { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
-.fame-filters label { min-width: 0; }
-.fame-filters label:last-child { grid-column: 1 / -1; }
-.fame-filters select { display: block; width: 100%; padding: 4px 6px; margin-top: 4px; }
 .fame [hidden], .fame-viewer [hidden] { display: none; }
 
 .fame-podium {
@@ -94,8 +90,6 @@ button.fame-photo { cursor: zoom-in; }
 .fame-download span { min-width: 0; }
 @media (min-width: 680px) {
   .fame-toolbar { padding: 16px; }
-  .fame-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .fame-filters label:last-child { grid-column: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .fame-card { animation: fame-reveal .32s ease-out both; }

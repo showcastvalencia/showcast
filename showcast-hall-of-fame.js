@@ -6,9 +6,6 @@ const {t, locale} = window.ShowCastI18n;
 const select = (selector, root = wall) => root.querySelector(selector);
 const state = select('.fame-state');
 const podium = select('.fame-podium');
-const cityFilter = select('[data-fame-city-filter]');
-const yearFilter = select('[data-fame-year-filter]');
-const tournamentSelect = select('[data-fame-tournament]');
 const stage = select('.fame-viewer-stage', viewer);
 const image = select('img', stage);
 const photoStatus = select('[data-fame-photo-status]', viewer);
@@ -22,7 +19,6 @@ const feed = new URL(demo ? 'fixtures/muro-de-la-fama.json' : '/api/hall-of-fame
   local ? site : 'https://34.10.158.213.sslip.io');
 
 let tournaments = [];
-let shown = [];
 let selectedId = '';
 let result = 'loading';
 let requestInProgress = false;
@@ -36,24 +32,6 @@ let photoRequest;
 let closeTimer;
 let pointerStart;
 const originals = new Map();
-
-function fillOptions(control, items, preferred) {
-  control.replaceChildren(...items.map(([value, label]) => {
-    const option = new Option(label, value);
-    option.dataset.i18nSkip = '';
-    return option;
-  }));
-  if (items.some(([value]) => value === preferred)) control.value = preferred;
-}
-
-function renderFilters() {
-  const cities = [...new Set(tournaments.map(item => item.city))].sort((a,b) => a.localeCompare(b, locale()));
-  const years = [...new Set(tournaments.map(item => item.date.slice(0,4)))].reverse();
-  cityFilter.parentElement.hidden = cities.length < 2;
-  yearFilter.parentElement.hidden = years.length < 2;
-  fillOptions(cityFilter, [['', t('fame.allCities', 'Todas las localidades')], ...cities.map(city => [city, city])], cityFilter.value);
-  fillOptions(yearFilter, [['', t('fame.allYears', 'Todos los años')], ...years.map(year => [year, year])], yearFilter.value);
-}
 
 function photoCard(tournament, entry) {
   const card = document.createElement('li');
@@ -108,17 +86,12 @@ function rankLabel(rank) {
 }
 
 function renderPodium() {
-  shown = tournaments.filter(item => (!cityFilter.value || item.city === cityFilter.value)
-    && (!yearFilter.value || item.date.startsWith(yearFilter.value + '-')));
-  const tournament = shown.find(item => item.id === selectedId) || shown.at(-1);
+  const tournament = tournaments.find(item => item.id === selectedId) || tournaments.at(-1);
   selectedId = tournament?.id || '';
-  fillOptions(tournamentSelect, shown.length ? [...shown].reverse().map(item => [item.id, item.title])
-    : [['', t('fame.noMatches', 'Sin torneos para estos filtros')]], selectedId);
-  tournamentSelect.disabled = !tournament;
 
-  const index = shown.indexOf(tournament);
+  const index = tournaments.indexOf(tournament);
   select('[data-fame-step="-1"]').disabled = index <= 0;
-  select('[data-fame-step="1"]').disabled = index < 0 || index >= shown.length - 1;
+  select('[data-fame-step="1"]').disabled = index < 0 || index >= tournaments.length - 1;
   select('.fame-tournament-heading').hidden = !tournament;
   select('.fame-content').hidden = !tournaments.length;
   podium.hidden = !tournament;
@@ -126,9 +99,8 @@ function renderPodium() {
   state.textContent = {
     loading: t('fame.loading', 'Cargando podios…'),
     unavailable: t('fame.unavailable', 'El historial no está disponible ahora mismo.'),
-    empty: t('fame.empty', 'Todavía no hay podios publicados.'),
-    ready: t('fame.noMatches', 'Sin torneos para estos filtros')
-  }[result];
+    empty: t('fame.empty', 'Todavía no hay podios publicados.')
+  }[result] ?? '';
 
   if (!tournament) {
     podium.replaceChildren();
@@ -157,7 +129,6 @@ async function refresh() {
     signature = key;
     tournaments = next;
     result = next.length ? 'ready' : 'empty';
-    renderFilters();
     renderPodium();
   } catch {
     if (!tournaments.length) {
@@ -189,14 +160,9 @@ const nearby = new IntersectionObserver(([entry]) => {
 }, {rootMargin: '250px'});
 nearby.observe(wall);
 
-for (const filter of [cityFilter, yearFilter]) filter.addEventListener('change', renderPodium);
-tournamentSelect.addEventListener('change', () => {
-  selectedId = tournamentSelect.value;
-  renderPodium();
-});
 for (const button of wall.querySelectorAll('[data-fame-step]')) {
   button.addEventListener('click', () => {
-    const next = shown[shown.findIndex(item => item.id === selectedId) + Number(button.dataset.fameStep)];
+    const next = tournaments[tournaments.findIndex(item => item.id === selectedId) + Number(button.dataset.fameStep)];
     if (next) {
       selectedId = next.id;
       renderPodium();
@@ -331,7 +297,6 @@ download.addEventListener('click', () => {
 });
 
 document.addEventListener('showcast:language', () => {
-  renderFilters();
   renderPodium();
   if (viewer.open && activePhoto) renderPhotoLabels();
 });
