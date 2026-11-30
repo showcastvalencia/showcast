@@ -37,7 +37,7 @@ export function normalizePodiums(payload, site, feed) {
   const ids = new Set();
   const tournaments = [];
   for (const item of payload.tournaments) {
-    if (item?.visible !== true || item.status !== 'published' || !Array.isArray(item.podium)) continue;
+    if (item?.visible !== true || item.status !== 'published') continue;
     const id = item.id;
     if (typeof id !== 'string' || !/^[\w-]{1,100}$/.test(id) || ids.has(id)) continue;
     const title = readable(item.title, 160);
@@ -46,17 +46,24 @@ export function normalizePodiums(payload, site, feed) {
     if (!title || !city || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     const instant = new Date(date + 'T00:00:00Z');
     if (!Number.isFinite(+instant) || instant.toISOString().slice(0, 10) !== date) continue;
-    const podium = [];
-    for (const rank of [1, 2, 3]) {
-      const slots = item.podium.filter(entry => entry?.rank === rank);
-      const team = readable(slots[0]?.team, 140);
-      if (slots.length !== 1 || !team) break;
-      const original = mediaUrl(slots[0].photo?.original, id, 'original');
-      podium.push({rank, team, original, thumbnail: original ? mediaUrl(slots[0].photo?.thumbnail, id, 'thumbnail') : ''});
+    function normalizeCategory(group) {
+      if (!Array.isArray(group?.podium)) return null;
+      const podium = [];
+      for (const rank of [1, 2, 3]) {
+        const slots = group.podium.filter(entry => entry?.rank === rank);
+        const team = readable(slots[0]?.team, 140);
+        if (slots.length !== 1 || !team) return null;
+        const original = mediaUrl(slots[0].photo?.original, id, 'original');
+        podium.push({rank, team, original, thumbnail: original ? mediaUrl(slots[0].photo?.thumbnail, id, 'thumbnail') : ''});
+      }
+      return {id: readable(group.id, 40), name: readable(group.name, 80), podium};
     }
-    if (podium.length !== 3) continue;
+    const groups = Array.isArray(item.categories) && item.categories.length
+      ? item.categories : [{id: 'general', name: '', podium: item.podium}];
+    const categories = groups.slice(0, 8).map(normalizeCategory).filter(Boolean);
+    if (!categories.length) continue;
     ids.add(id);
-    tournaments.push({id, title, city, date, podium});
+    tournaments.push({id, title, city, date, podium: categories[0].podium, categories});
   }
   return tournaments.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
@@ -64,6 +71,6 @@ export function normalizePodiums(payload, site, feed) {
 export function photoFilename(tournament, entry, type) {
   const slug = value => value.normalize('NFD').replace(/\p{Mark}/gu, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').slice(0, 55).replace(/^-|-$/g, '');
-  return ['showcast', slug(tournament.city), slug(tournament.title), entry.rank, slug(entry.team)]
+  return ['showcast', slug(tournament.city), slug(tournament.title), slug(tournament.category || ''), entry.rank, slug(entry.team)]
     .filter(Boolean).join('-') + '.' + photoExtension(type);
 }

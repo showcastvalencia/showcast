@@ -101,3 +101,7 @@ button.fame-photo { cursor: zoom-in; }
   .fame-viewer.is-closing { animation: fame-reveal .15s ease-in reverse both; }
   @keyframes fame-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+.fame-category-picker { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.6rem; margin:0 0 1rem; }
+.fame-category-picker[hidden] { display:none; }
+.fame-category-picker select { max-width:100%; border:1px solid var(--naranja); border-radius:.3rem; padding:.45rem .65rem; color:inherit; background:#232021; font:inherit; }
