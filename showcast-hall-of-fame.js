@@ -6,6 +6,19 @@ const {t, locale} = window.ShowCastI18n;
 const select = (selector, root = wall) => root.querySelector(selector);
 const state = select('.fame-state');
 const podium = select('.fame-podium');
+const categoryLabel = document.createElement('label');
+const categoryTitle = document.createElement('span');
+const categoryPicker = document.createElement('select');
+categoryLabel.className = 'fame-category-picker';
+categoryLabel.hidden = true;
+categoryTitle.textContent = 'Categoría';
+categoryLabel.append(categoryTitle, categoryPicker);
+podium.before(categoryLabel);
+let selectedCategory = '';
+categoryPicker.addEventListener('change', () => {
+  selectedCategory = categoryPicker.value;
+  renderPodium();
+});
 const stage = select('.fame-viewer-stage', viewer);
 const image = select('img', stage);
 const photoStatus = select('[data-fame-photo-status]', viewer);
@@ -103,6 +116,7 @@ function renderPodium() {
   }[result] ?? '';
 
   if (!tournament) {
+    categoryLabel.hidden = true;
     podium.replaceChildren();
     return;
   }
@@ -112,7 +126,14 @@ function renderPodium() {
   date.dateTime = tournament.date;
   date.textContent = new Intl.DateTimeFormat(locale(), {dateStyle: 'long', timeZone: 'UTC'})
     .format(new Date(tournament.date + 'T00:00:00Z'));
-  podium.replaceChildren(...tournament.podium.map(entry => photoCard(tournament, entry)));
+  const categories = tournament.categories ?? [{id: 'general', name: '', podium: tournament.podium}];
+  const category = categories.find(group => group.id === selectedCategory) ?? categories[0];
+  selectedCategory = category.id;
+  categoryLabel.hidden = categories.length === 1 && !category.name;
+  categoryPicker.replaceChildren(...categories.map(group => new Option(group.name || 'General', group.id)));
+  categoryPicker.value = category.id;
+  const categoryTournament = {...tournament, category: category.name, podium: category.podium};
+  podium.replaceChildren(...category.podium.map(entry => photoCard(categoryTournament, entry)));
 }
 
 async function refresh() {
@@ -165,6 +186,7 @@ for (const button of wall.querySelectorAll('[data-fame-step]')) {
     const next = tournaments[tournaments.findIndex(item => item.id === selectedId) + Number(button.dataset.fameStep)];
     if (next) {
       selectedId = next.id;
+      selectedCategory = '';
       renderPodium();
     }
   });
@@ -187,7 +209,7 @@ function resetImage() {
 
 function renderPhotoLabels() {
   const entry = activePhoto.podium[photoIndex];
-  select('[data-fame-photo-tournament]', viewer).textContent = activePhoto.title;
+  select('[data-fame-photo-tournament]', viewer).textContent = [activePhoto.title, activePhoto.category].filter(Boolean).join(' · ');
   select('#fame-photo-team', viewer).textContent = entry.team;
   select('[data-fame-photo-rank]', viewer).textContent = rankLabel(entry.rank);
   select('[data-fame-photo-count]', viewer).textContent = (photoIndex + 1) + ' / 3';
